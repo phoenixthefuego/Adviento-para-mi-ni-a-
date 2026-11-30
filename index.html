@@ -1,0 +1,465 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Nuestro Adviento ❤️</title>
+
+<style>
+
+:root {
+
+  --red: #9e3448;
+
+  --cream: #fff8ef;
+
+  --gold: #d8ad67;
+
+  --green: #315b4b;
+
+}
+
+* { box-sizing: border-box; }
+
+body {
+
+  margin: 0;
+
+  font-family: Georgia, serif;
+
+  color: #493b36;
+
+  background: linear-gradient(145deg, #fff5eb, #f4e3d8);
+
+  text-align: center;
+
+}
+
+header { padding: 45px 18px 25px; }
+
+h1 { color: var(--red); font-size: clamp(2rem, 7vw, 3.5rem); margin: 8px; }
+
+.subtitle { font-size: 1.1rem; }
+
+#countdown { color: var(--green); font-size: 1.1rem; margin: 22px 0; }
+
+main { max-width: 1000px; margin: auto; padding: 10px 18px 50px; }
+
+.grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+
+  gap: 14px;
+
+}
+
+.door {
+
+  min-height: 125px;
+
+  border: 2px solid var(--gold);
+
+  border-radius: 16px;
+
+  background: var(--red);
+
+  color: white;
+
+  font: inherit;
+
+  font-size: 1.5rem;
+
+  cursor: pointer;
+
+  box-shadow: 0 5px 12px #00000018;
+
+  transition: transform .2s;
+
+}
+
+.door:hover:not(:disabled) { transform: translateY(-4px); }
+
+.door:disabled { background: #aaa39c; border-color: #c9c1b8; cursor: not-allowed; }
+
+.door small { display: block; font-size: .8rem; margin-top: 9px; }
+
+footer { padding: 25px; color: #76665e; }
+
+.modal {
+
+  display: none;
+
+  position: fixed;
+
+  inset: 0;
+
+  background: #241a1bdc;
+
+  padding: 18px;
+
+  align-items: center;
+
+  justify-content: center;
+
+  z-index: 5;
+
+}
+
+.modal.show { display: flex; }
+
+.panel {
+
+  background: var(--cream);
+
+  border-radius: 20px;
+
+  padding: 28px;
+
+  width: min(520px, 100%);
+
+  max-height: 85vh;
+
+  overflow-y: auto;
+
+  position: relative;
+
+}
+
+.panel h2 { color: var(--red); }
+
+#message { line-height: 1.7; white-space: pre-line; }
+
+.placeholder {
+
+  border: 1px dashed var(--gold);
+
+  border-radius: 12px;
+
+  padding: 16px;
+
+  margin-top: 16px;
+
+  color: #806b55;
+
+}
+
+.close {
+
+  position: absolute;
+
+  right: 14px;
+
+  top: 10px;
+
+  border: 0;
+
+  background: none;
+
+  font-size: 1.7rem;
+
+  cursor: pointer;
+
+}
+
+a { color: var(--red); }
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div>❄️ ✨ 🎄 ✨ ❄️</div>
+
+  <h1>Nuestro Adviento ❤️</h1>
+
+  <p class="subtitle">24 días, 24 sorpresas y un montón de recuerdos.</p>
+
+  <div id="countdown">Calculando la cuenta atrás…</div>
+
+  <p>Abre una ventanita cada día. ¡Hay una sorpresa esperándote!</p>
+
+</header>
+
+<main>
+
+  <div class="grid" id="calendar"></div>
+
+</main>
+
+<footer>
+
+  Hecho con mucho cariño ❤️
+
+</footer>
+
+<div class="modal" id="modal" onclick="closeOutside(event)">
+
+  <div class="panel">
+
+    <button class="close" onclick="closeModal()" aria-label="Cerrar">×</button>
+
+    <div>🎁 ✨</div>
+
+    <h2 id="dayTitle"></h2>
+
+    <p id="message"></p>
+
+    <div id="media"></div>
+
+  </div>
+
+</div>
+
+<script>
+
+// Puedes cambiar aquí los mensajes y añadir enlaces a fotos, vídeos o canciones.
+
+// Para una foto: image: "https://..."
+
+// Para un vídeo: video: "https://..."
+
+// Para audio: audio: "https://..."
+
+// Para un enlace: link: "https://...", linkText: "Abrir sorpresa"
+
+const surprises = [
+
+  { message: "¡Feliz 1 de diciembre! ❤️ Empieza nuestro pequeño calendario. Ojalá cada día te recuerde lo especial que eres para mí." },
+
+  { message: "Hoy quiero recordarte lo mucho que valoro tenerte en mi vida. Gracias por todos esos momentos que me hacen sonreír." },
+
+  { message: "Una de mis cosas favoritas es poder compartir contigo hasta las conversaciones más tontas. ¡Nunca dejes de contarme tus cosas!" },
+
+  { message: "Hoy toca un recuerdo bonito: piensa en uno de nuestros momentos favoritos. Yo tengo varios y me cuesta elegir." },
+
+  { message: "Aunque haya distancia, siempre podemos encontrar maneras de estar presentes. Te mando un montón de cariño hoy." },
+
+  { message: "Hoy tienes una misión: elegir una película o serie que algún día podamos ver a la vez." },
+
+  { message: "Quiero que sepas que admiro muchas cosas de ti: tu forma de ser, tus ideas y todas esas pequeñas cosas que te hacen única." },
+
+  { message: "¡Día de música! Elige una canción que te recuerde a nosotros. Yo voy a pensar en la mía." },
+
+  { message: "No hacen falta grandes planes para que un día sea especial. A veces basta con hablar contigo un ratito." },
+
+  { message: "Hoy te regalo un gracias: por escucharme, por compartir tus días y por todos los momentos bonitos." },
+
+  { message: "Espero que hoy encuentres una razón para sonreír. Y si el día se pone difícil, recuerda que mañana será una nueva oportunidad." },
+
+  { message: "Mitad del calendario: ¡12 días! Me encanta que estemos creando recuerdos incluso desde lejos." },
+
+  { message: "Hoy toca imaginar un plan que nos gustaría hacer juntos. Puede ser una aventura enorme o algo tan sencillo como merendar." },
+
+  { message: "Hay detalles pequeños que hacen grandes los días. Para mí, muchos de esos detalles tienen que ver contigo." },
+
+  { message: "Hoy quiero que te acuerdes de lo orgullosa que puedes estar de ti. Sigue siendo tú y persiguiendo tus sueños." },
+
+  { message: "Te mando un abrazo en forma de mensaje y un deseo: que hoy tengas un día tranquilo y bonito." },
+
+  { message: "Día de recuerdos: guarda una foto o un momento que te haga feliz. ¡Los recuerdos bonitos merecen quedarse!" },
+
+  { message: "Una de las cosas más bonitas es tener a alguien con quien compartir las pequeñas novedades del día. Gracias por eso." },
+
+  { message: "Ya queda poquito para Navidad. Espero que estos días estén llenos de ilusión, calma y momentos bonitos." },
+
+  { message: "Hoy quiero proponerte algo: cuando podamos, hagamos una lista de cosas nuevas que nos gustaría probar juntos." },
+
+  { message: "No olvides lo importante que eres y lo mucho que mereces disfrutar de las cosas buenas de la vida." },
+
+  { message: "¡Últimas tres ventanitas! Gracias por formar parte de tantos momentos que quiero recordar con cariño." },
+
+  { message: "Mañana llega la última sorpresa. Hoy solo quiero desearte una noche bonita y decirte que espero que sonrías mucho." },
+
+  { message: "¡Feliz Nochebuena! ❤️ Esta última puerta guarda un deseo: que sigamos sumando momentos, risas y recuerdos bonitos. Gracias por este calendario y por compartir conmigo este camino. ¡Feliz Navidad!" }
+
+];
+
+const calendar = document.getElementById("calendar");
+
+const modal = document.getElementById("modal");
+
+function localDate() {
+
+  const now = new Date();
+
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+}
+
+function unlockedDay() {
+
+  const now = localDate();
+
+  const year = 2026;
+
+  const start = new Date(year, 11, 1);
+
+  const end = new Date(year, 11, 24);
+
+  if (now < start) return 0;
+
+  if (now > end) return 24;
+
+  return now.getDate();
+
+}
+
+function renderCalendar() {
+
+  const unlocked = unlockedDay();
+
+  calendar.innerHTML = "";
+
+  surprises.forEach((item, index) => {
+
+    const day = index + 1;
+
+    const button = document.createElement("button");
+
+    button.className = "door";
+
+    button.disabled = day > unlocked;
+
+    button.innerHTML = button.disabled
+
+      ? `🔒<small>Día ${day}</small>`
+
+      : `🎁<small>Día ${day}</small>`;
+
+    button.addEventListener("click", () => openDay(day));
+
+    calendar.appendChild(button);
+
+  });
+
+}
+
+function openDay(day) {
+
+  if (day > unlockedDay()) return;
+
+  const item = surprises[day - 1];
+
+  document.getElementById("dayTitle").textContent = `Día ${day} ❤️`;
+
+  document.getElementById("message").textContent = item.message;
+
+  let mediaHTML = "";
+
+  if (item.image) {
+
+    mediaHTML += `<img src="${item.image}" alt="Recuerdo del día" style="width:100%;border-radius:12px;margin-top:14px">`;
+
+  }
+
+  if (item.video) {
+
+    mediaHTML += `<p><a href="${item.video}" target="_blank" rel="noopener">▶ Ver vídeo</a></p>`;
+
+  }
+
+  if (item.audio) {
+
+    mediaHTML += `<p><a href="${item.audio}" target="_blank" rel="noopener">♫ Escuchar audio</a></p>`;
+
+  }
+
+  if (item.link) {
+
+    mediaHTML += `<p><a href="${item.link}" target="_blank" rel="noopener">${item.linkText || "Abrir sorpresa"}</a></p>`;
+
+  }
+
+  document.getElementById("media").innerHTML = mediaHTML ||
+
+    `<div class="placeholder">📷 Aquí puedes añadir una foto, un vídeo, un audio o un enlace especial para este día.</div>`;
+
+  modal.classList.add("show");
+
+}
+
+function closeModal() {
+
+  modal.classList.remove("show");
+
+}
+
+function closeOutside(event) {
+
+  if (event.target === modal) closeModal();
+
+}
+
+function updateCountdown() {
+
+  const now = new Date();
+
+  const unlocked = unlockedDay();
+
+  let target;
+
+  if (unlocked === 0) {
+
+    target = new Date(2026, 11, 1);
+
+  } else if (unlocked < 24) {
+
+    target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+  } else {
+
+    document.getElementById("countdown").textContent =
+
+      "¡Ya están abiertas las 24 sorpresas! ❤️";
+
+    return;
+
+  }
+
+  const diff = target - now;
+
+  const hours = Math.floor(diff / 3600000);
+
+  const minutes = Math.floor((diff % 3600000) / 60000);
+
+  const seconds = Math.floor((diff % 60000) / 1000);
+
+  document.getElementById("countdown").textContent =
+
+    unlocked === 0
+
+      ? `La primera sorpresa se abre en ${hours} h ${minutes} min ${seconds} s`
+
+      : `La próxima sorpresa se abre en ${hours} h ${minutes} min ${seconds} s`;
+
+}
+
+renderCalendar();
+
+updateCountdown();
+
+setInterval(() => {
+
+  updateCountdown();
+
+  renderCalendar();
+
+}, 1000);
+
+</script>
+
+</body>
+
+</html>
